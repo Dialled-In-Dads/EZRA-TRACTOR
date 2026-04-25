@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#87CEEB">
+<title>Ezra's Tractor! 🚜</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --sky-top: #87CEEB;
+    --sky-bot: #FFE5B4;
+    --grass-1: #7CB342;
+    --grass-2: #558B2F;
+    --road: #8D6E63;
+    --road-2: #6D4C41;
+    --sun: #FFD93D;
+    --tractor-red: #E53935;
+  }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    font-family: -apple-system, BlinkMacSystemFont, 'Avenir Next', 'Trebuchet MS', sans-serif;
+    background: var(--sky-top);
+  }
+
+  body {
+    position: fixed;
+    inset: 0;
+  }
+
+  /* ===== SCENE ===== */
+  #scene {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  /* Sky */
+  #sky {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 55%;
+    background: linear-gradient(180deg, var(--sky-top) 0%, #B3E0F2 60%, var(--sky-bot) 100%);
+  }
+
+  /* Sun */
+  #sun {
+    position: absolute;
+    top: 6%;
+    right: 10%;
+    width: 22vw;
+    height: 22vw;
+    max-width: 110px;
+    max-height: 110px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #FFF59D, var(--sun) 60%, #FFB300 100%);
+    box-shadow: 0 0 60px #FFD93D88, 0 0 120px #FFD93D44;
+    animation: sun-spin 20s linear infinite, sun-pulse 3s ease-in-out infinite;
+  }
+  @keyframes sun-spin { to { transform: rotate(360deg); } }
+  @keyframes sun-pulse {
+    0%,100% { box-shadow: 0 0 60px #FFD93D88, 0 0 120px #FFD93D44; }
+    50%     { box-shadow: 0 0 80px #FFD93Daa, 0 0 160px #FFD93D66; }
+  }
+  #sun::before, #sun::after {
+    content: '';
+    position: absolute;
+    inset: -22%;
+    border-radius: 50%;
+    background:
+      conic-gradient(from 0deg,
+        transparent 0deg, transparent 18deg,
+        #FFD93D88 18deg, #FFD93D88 30deg,
+        transparent 30deg, transparent 60deg,
+        #FFD93D88 60deg, #FFD93D88 72deg,
+        transparent 72deg, transparent 102deg,
+        #FFD93D88 102deg, #FFD93D88 114deg,
+        transparent 114deg, transparent 144deg,
+        #FFD93D88 144deg, #FFD93D88 156deg,
+        transparent 156deg, transparent 186deg,
+        #FFD93D88 186deg, #FFD93D88 198deg,
+        transparent 198deg, transparent 228deg,
+        #FFD93D88 228deg, #FFD93D88 240deg,
+        transparent 240deg, transparent 270deg,
+        #FFD93D88 270deg, #FFD93D88 282deg,
+        transparent 282deg, transparent 312deg,
+        #FFD93D88 312deg, #FFD93D88 324deg,
+        transparent 324deg, transparent 354deg,
+        #FFD93D88 354deg);
+    z-index: -1;
+    -webkit-mask: radial-gradient(circle, transparent 50%, black 51%);
+            mask: radial-gradient(circle, transparent 50%, black 51%);
+  }
+
+  /* Drifting clouds */
+  .cloud {
+    position: absolute;
+    font-size: 60px;
+    opacity: 0.92;
+    pointer-events: none;
+    will-change: transform;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.05));
+  }
+
+  /* Hills behind */
+  #hills-back, #hills-front {
+    position: absolute;
+    left: 0; right: 0;
+    pointer-events: none;
+  }
+  #hills-back {
+    bottom: 38%;
+    height: 18%;
+    background: radial-gradient(ellipse 60% 100% at 30% 100%, #9CCC65 0%, #9CCC65 50%, transparent 51%),
+                radial-gradient(ellipse 70% 100% at 75% 100%, #AED581 0%, #AED581 55%, transparent 56%);
+  }
+  #hills-front {
+    bottom: 32%;
+    height: 14%;
+    background: radial-gradient(ellipse 80% 100% at 50% 100%, #8BC34A 0%, #8BC34A 60%, transparent 61%),
+                radial-gradient(ellipse 50% 100% at 15% 100%, #7CB342 0%, #7CB342 55%, transparent 56%),
+                radial-gradient(ellipse 50% 100% at 85% 100%, #7CB342 0%, #7CB342 55%, transparent 56%);
+  }
+
+  /* Grass field */
+  #field {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 45%;
+    background:
+      linear-gradient(180deg, var(--grass-1) 0%, var(--grass-2) 100%);
+  }
+
+  /* Road / dirt path the tractor drives on */
+  #road {
+    position: absolute;
+    bottom: 18%;
+    left: 0; right: 0;
+    height: 14%;
+    background: linear-gradient(180deg, var(--road) 0%, var(--road-2) 100%);
+    box-shadow: inset 0 4px 0 #6D4C4188, inset 0 -4px 0 #4E342E88;
+  }
+
+  /* Roadside items container — items scroll across this */
+  #roadside {
+    position: absolute;
+    bottom: 28%;
+    left: 0; right: 0;
+    height: 30%;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .road-item {
+    position: absolute;
+    bottom: 0;
+    font-size: 72px;
+    line-height: 1;
+    will-change: transform;
+    transition: transform 0.05s linear;
+    filter: drop-shadow(0 6px 8px rgba(0,0,0,0.18));
+  }
+  .road-item.bounce {
+    animation: critter-bounce 0.6s cubic-bezier(.32,1.6,.6,.95);
+  }
+  @keyframes critter-bounce {
+    0%   { transform: translateY(0)    scale(1); }
+    25%  { transform: translateY(-30px) scale(1.18, 0.9); }
+    55%  { transform: translateY(0)    scale(0.92, 1.08); }
+    80%  { transform: translateY(-8px) scale(1.04, 0.98); }
+    100% { transform: translateY(0)    scale(1); }
+  }
+
+  /* Foreground grass tufts */
+  #tufts {
+    position: absolute;
+    bottom: 12%;
+    left: 0; right: 0;
+    height: 8%;
+    pointer-events: none;
+  }
+  .tuft {
+    position: absolute;
+    bottom: 0;
+    font-size: 36px;
+    opacity: 0.9;
+    will-change: transform;
+  }
+
+  /* Tractor */
+  #tractor-wrap {
+    position: absolute;
+    bottom: 18%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 200px;
+    z-index: 5;
+    pointer-events: auto;
+  }
+  #tractor {
+    font-size: 140px;
+    line-height: 1;
+    text-align: center;
+    transform-origin: 50% 80%;
+    filter: drop-shadow(0 10px 12px rgba(0,0,0,0.25));
+    animation: tractor-idle 1.4s ease-in-out infinite;
+    cursor: pointer;
+  }
+  @keyframes tractor-idle {
+    0%,100% { transform: translateY(0)    rotate(0deg); }
+    50%     { transform: translateY(-4px) rotate(-1deg); }
+  }
+  #tractor.chugging {
+    animation: tractor-chug 0.45s cubic-bezier(.4,1.4,.5,.95);
+  }
+  @keyframes tractor-chug {
+    0%   { transform: translateY(0)     rotate(0deg)   scale(1); }
+    20%  { transform: translateY(-22px) rotate(-6deg)  scale(1.05, 0.96); }
+    50%  { transform: translateY(0)     rotate(2deg)   scale(0.96, 1.04); }
+    75%  { transform: translateY(-10px) rotate(-2deg)  scale(1.02, 0.99); }
+    100% { transform: translateY(0)     rotate(0deg)   scale(1); }
+  }
+  #tractor.honk {
+    animation: tractor-honk 0.5s ease-in-out;
+  }
+  @keyframes tractor-honk {
+    0%,100% { transform: translateY(0) rotate(0deg) scale(1); }
+    20%     { transform: translateY(-6px) rotate(8deg) scale(1.1, 0.94); }
+    50%     { transform: translateY(0)    rotate(-6deg) scale(1.08, 0.96); }
+    80%     { transform: translateY(-2px) rotate(4deg)  scale(1.04, 0.98); }
+  }
+
+  /* Exhaust puffs */
+  .puff {
+    position: absolute;
+    pointer-events: none;
+    font-size: 50px;
+    z-index: 4;
+    animation: puff-up 1.4s ease-out forwards;
+    will-change: transform, opacity;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+  }
+  @keyframes puff-up {
+    0%   { opacity: 0.95; transform: translate(0, 0)         scale(0.4); }
+    40%  { opacity: 0.85; transform: translate(-30px, -50px) scale(1.0); }
+    100% { opacity: 0;    transform: translate(-70px, -120px) scale(1.6); }
+  }
+
+  /* HORN button */
+  #horn-btn {
+    position: absolute;
+    bottom: max(20px, env(safe-area-inset-bottom, 20px));
+    right: 20px;
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    border: 5px solid white;
+    background: linear-gradient(135deg, #FFD93D 0%, #F9A825 100%);
+    box-shadow: 0 8px 0 #C17900, 0 12px 24px rgba(0,0,0,0.3);
+    font-size: 46px;
+    line-height: 1;
+    z-index: 30;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.08s, box-shadow 0.08s;
+    touch-action: manipulation;
+  }
+  #horn-btn:active {
+    transform: translateY(6px);
+    box-shadow: 0 2px 0 #C17900, 0 4px 8px rgba(0,0,0,0.3);
+  }
+
+  /* GO button */
+  #go-btn {
+    position: absolute;
+    bottom: max(20px, env(safe-area-inset-bottom, 20px));
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(60vw, 260px);
+    height: 92px;
+    border-radius: 46px;
+    border: 5px solid white;
+    background: linear-gradient(135deg, #66BB6A 0%, #2E7D32 100%);
+    color: white;
+    font-weight: 900;
+    font-size: 38px;
+    letter-spacing: 4px;
+    box-shadow: 0 8px 0 #1B5E20, 0 12px 24px rgba(0,0,0,0.3);
+    z-index: 30;
+    cursor: pointer;
+    transition: transform 0.08s, box-shadow 0.08s;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.25);
+    touch-action: manipulation;
+    font-family: inherit;
+  }
+  #go-btn:active {
+    transform: translateX(-50%) translateY(6px);
+    box-shadow: 0 2px 0 #1B5E20, 0 4px 8px rgba(0,0,0,0.3);
+  }
+  #go-btn .label { display: inline-block; }
+  #go-btn.spin .label { animation: go-wiggle 0.4s ease; }
+  @keyframes go-wiggle {
+    0%,100% { transform: scale(1); }
+    50%     { transform: scale(1.15) rotate(-3deg); }
+  }
+
+  /* Title splash */
+  #splash {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bot) 100%);
+    transition: opacity 0.6s, transform 0.6s;
+    padding: 20px;
+    text-align: center;
+  }
+  #splash.hide {
+    opacity: 0;
+    transform: scale(1.05);
+    pointer-events: none;
+  }
+  #splash .splash-tractor {
+    font-size: clamp(120px, 32vw, 200px);
+    animation: splash-bob 1.2s ease-in-out infinite;
+    filter: drop-shadow(0 12px 18px rgba(0,0,0,0.25));
+  }
+  @keyframes splash-bob {
+    0%,100% { transform: translateY(0) rotate(-3deg); }
+    50%     { transform: translateY(-18px) rotate(3deg); }
+  }
+  #splash h1 {
+    font-size: clamp(36px, 9vw, 64px);
+    font-weight: 900;
+    color: #2E7D32;
+    text-shadow: 0 3px 0 white, 0 6px 12px rgba(0,0,0,0.18);
+    letter-spacing: 2px;
+  }
+  #splash .from-aria {
+    font-size: clamp(13px, 3.4vw, 18px);
+    color: #6D4C41;
+    font-weight: 700;
+    background: rgba(255,255,255,0.7);
+    padding: 8px 18px;
+    border-radius: 30px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  #splash .tap-anywhere {
+    font-size: clamp(18px, 4.5vw, 26px);
+    color: white;
+    font-weight: 900;
+    background: linear-gradient(135deg, #E53935, #C62828);
+    padding: 18px 36px;
+    border-radius: 40px;
+    border: 4px solid white;
+    box-shadow: 0 6px 0 #8E0000, 0 12px 24px rgba(0,0,0,0.25);
+    animation: tap-pulse 1.2s ease-in-out infinite;
+    letter-spacing: 2px;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.3);
+  }
+  @keyframes tap-pulse {
+    0%,100% { transform: scale(1); }
+    50%     { transform: scale(1.07); }
+  }
+
+  /* Big SOUND popups (MOO!, BAA!) */
+  .word-pop {
+    position: absolute;
+    font-weight: 900;
+    font-size: 40px;
+    color: white;
+    -webkit-text-stroke: 3px #333;
+            text-stroke: 3px #333;
+    pointer-events: none;
+    z-index: 20;
+    animation: word-pop 1s ease-out forwards;
+    letter-spacing: 2px;
+    text-shadow:
+      -2px -2px 0 #333, 2px -2px 0 #333,
+      -2px  2px 0 #333, 2px  2px 0 #333,
+       0    3px 6px rgba(0,0,0,0.35);
+    will-change: transform, opacity;
+  }
+  @keyframes word-pop {
+    0%   { opacity: 0; transform: translate(-50%, 0)     scale(0.4) rotate(-8deg); }
+    25%  { opacity: 1; transform: translate(-50%, -40px) scale(1.3) rotate(6deg); }
+    60%  { opacity: 1; transform: translate(-50%, -50px) scale(1.0) rotate(-3deg); }
+    100% { opacity: 0; transform: translate(-50%, -90px) scale(0.9) rotate(0deg); }
+  }
+
+  /* Hidden helper for safe-area-detection on iOS */
+  @supports (padding: max(0px)) {
+    #horn-btn { right: max(20px, env(safe-area-inset-right, 20px)); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Splash screen -->
+<div id="splash">
+  <div class="splash-tractor">🚜</div>
+  <h1>EZRA'S TRACTOR!</h1>
+  <div class="from-aria">🌈 from Aria, with love 💖</div>
+  <div class="tap-anywhere">TAP TO START!</div>
+</div>
+
+<!-- Game scene -->
+<div id="scene">
+  <div id="sky"></div>
+  <div id="sun"></div>
+  <div id="hills-back"></div>
+  <div id="hills-front"></div>
+  <div id="field"></div>
+  <div id="road"></div>
+  <div id="roadside"></div>
+  <div id="tufts"></div>
+
+  <div id="tractor-wrap">
+    <div id="tractor">🚜</div>
+  </div>
+
+  <button id="go-btn" type="button" aria-label="Go"><span class="label">GO!</span></button>
+  <button id="horn-btn" type="button" aria-label="Honk">📯</button>
+</div>
+
+<script>
+//
+// ===== Ezra's Tractor =====
+// A super-simple cause-and-effect toy for a 1.5yo.
+// Tap anywhere -> tractor chugs forward, scene scrolls, animals make sounds.
+// Tap horn -> honk.
+// No fail states, no score, no timer. Just delight on every tap.
+//
+
+(function() {
+  'use strict';
+
+  // ----- DOM -----
+  const scene      = document.getElementById('scene');
+  const splash     = document.getElementById('splash');
+  const tractorWrap= document.getElementById('tractor-wrap');
+  const tractor    = document.getElementById('tractor');
+  const goBtn      = document.getElementById('go-btn');
+  const hornBtn    = document.getElementById('horn-btn');
+  const roadside   = document.getElementById('roadside');
+  const tuftsEl    = document.getElementById('tufts');
+  const sky        = document.getElementById('sky');
+
+  // ----- Web Audio (synthesized — no external files) -----
+  let audioCtx = null;
+  let masterGain = null;
+  function initAudio() {
+    if (audioCtx) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new Ctx();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.55;
+      masterGain.connect(audioCtx.destination);
+    } catch (err) {
+      // Audio not available — silently continue, the game still works.
+      audioCtx = null;
+    }
+  }
+  function unlockAudio() {
+    if (!audioCtx) initAudio();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    if (audioCtx) {
+      // Play a tiny silent buffer to fully unlock on iOS.
+      const buf = audioCtx.createBuffer(1, 1, 22050);
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(audioCtx.destination);
+      try { src.start(0); } catch(e){}
+    }
+  }
+
+  function envGain(durSec, peak = 0.5, attack = 0.01, release = null) {
+    const g = audioCtx.createGain();
+    const now = audioCtx.currentTime;
+    const rel = release == null ? Math.max(0.05, durSec * 0.5) : release;
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(peak, now + attack);
+    g.gain.linearRampToValueAtTime(peak, now + Math.max(attack, durSec - rel));
+    g.gain.linearRampToValueAtTime(0, now + durSec);
+    return g;
+  }
+
+  function playOscillator(type, freqStart, freqEnd, durSec, peak = 0.4) {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const g = envGain(durSec, peak);
+    osc.type = type;
+    osc.frequency.setValueAtTime(freqStart, now);
+    if (freqEnd != null) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(0.01, freqEnd), now + durSec);
+    }
+    osc.connect(g);
+    g.connect(masterGain);
+    osc.start(now);
+    osc.stop(now + durSec + 0.05);
+  }
+
+  // Engine putt-putt — short, low, throaty
+  function sndEngine() {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    // Two quick puffs of low square wave
+    for (let i = 0; i < 2; i++) {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(80 + Math.random() * 12, now + i * 0.12);
+      const t0 = now + i * 0.12;
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(0.32, t0 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.10);
+      osc.connect(g); g.connect(masterGain);
+      osc.start(t0); osc.stop(t0 + 0.12);
+    }
+  }
+
+  // Horn — classic two-tone
+  function sndHorn() {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    function blast(freq, t0, dur) {
+      const osc = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc2.type = 'square';
+      osc.frequency.setValueAtTime(freq, t0);
+      osc2.frequency.setValueAtTime(freq * 1.5, t0);
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(0.45, t0 + 0.02);
+      g.gain.linearRampToValueAtTime(0.4,  t0 + dur - 0.05);
+      g.gain.linearRampToValueAtTime(0,    t0 + dur);
+      osc.connect(g); osc2.connect(g); g.connect(masterGain);
+      osc.start(t0); osc2.start(t0);
+      osc.stop(t0 + dur + 0.02); osc2.stop(t0 + dur + 0.02);
+    }
+    blast(330, now,        0.22);
+    blast(247, now + 0.22, 0.32);
+  }
+
+  function sndMoo() {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const lfo = audioCtx.createOscillator();
+    const lfoGain = audioCtx.createGain();
+    const g = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(180, now);
+    osc.frequency.linearRampToValueAtTime(140, now + 0.15);
+    osc.frequency.linearRampToValueAtTime(110, now + 0.7);
+    lfo.frequency.value = 5;
+    lfoGain.gain.value = 8;
+    lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(0.4, now + 0.05);
+    g.gain.linearRampToValueAtTime(0.35, now + 0.5);
+    g.gain.linearRampToValueAtTime(0, now + 0.75);
+    osc.connect(g); g.connect(masterGain);
+    osc.start(now); lfo.start(now);
+    osc.stop(now + 0.8); lfo.stop(now + 0.8);
+  }
+
+  function sndBaa() {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const lfo = audioCtx.createOscillator();
+    const lfoGain = audioCtx.createGain();
+    const g = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(280, now);
+    lfo.frequency.value = 18; // quick warble
+    lfoGain.gain.value = 35;
+    lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(0.35, now + 0.04);
+    g.gain.linearRampToValueAtTime(0.25, now + 0.4);
+    g.gain.linearRampToValueAtTime(0, now + 0.5);
+    osc.connect(g); g.connect(masterGain);
+    osc.start(now); lfo.start(now);
+    osc.stop(now + 0.55); lfo.stop(now + 0.55);
+  }
+
+  function sndCluck() {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    // 3 short blips
+    for (let i = 0; i < 3; i++) {
+      const t0 = now + i * 0.10;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(900 + i * 100, t0);
+      osc.frequency.exponentialRampToValueAtTime(450, t0 + 0.06);
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(0.22, t0 + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.08);
+      osc.connect(g); g.connect(masterGain);
+      osc.start(t0); osc.stop(t0 + 0.1);
+    }
+  }
+
+  function sndQuack() {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    // 2 nasal quacks
+    for (let i = 0; i < 2; i++) {
+      const t0 = now + i * 0.18;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(380, t0);
+      osc.frequency.linearRampToValueAtTime(250, t0 + 0.15);
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(0.35, t0 + 0.02);
+      g.gain.linearRampToValueAtTime(0.28, t0 + 0.12);
+      g.gain.linearRampToValueAtTime(0, t0 + 0.16);
+      osc.connect(g); g.connect(masterGain);
+      osc.start(t0); osc.stop(t0 + 0.18);
+    }
+  }
+
+  function sndOink() {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    for (let i = 0; i < 2; i++) {
+      const t0 = now + i * 0.16;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(220, t0);
+      osc.frequency.linearRampToValueAtTime(160, t0 + 0.13);
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(0.32, t0 + 0.02);
+      g.gain.linearRampToValueAtTime(0, t0 + 0.14);
+      osc.connect(g); g.connect(masterGain);
+      osc.start(t0); osc.stop(t0 + 0.16);
+    }
+  }
+
+  function sndApple() {
+    if (!audioCtx) return;
+    playOscillator('sine', 700, 90, 0.25, 0.4);
+  }
+
+  function sndCar() {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(160, now);
+    osc.frequency.exponentialRampToValueAtTime(80, now + 0.5);
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(0.3, now + 0.04);
+    g.gain.linearRampToValueAtTime(0.22, now + 0.4);
+    g.gain.linearRampToValueAtTime(0, now + 0.55);
+    osc.connect(g); g.connect(masterGain);
+    osc.start(now); osc.stop(now + 0.6);
+  }
+
+  // ----- Roadside critters & objects -----
+  // Each: emoji, sound fn, popup word, weight (frequency)
+  const CRITTERS = [
+    { emoji: '🐄', sound: sndMoo,   word: 'MOO!',    weight: 5, color: '#FFFFFF' },
+    { emoji: '🐑', sound: sndBaa,   word: 'BAA!',    weight: 4, color: '#FFFFFF' },
+    { emoji: '🐔', sound: sndCluck, word: 'CLUCK!',  weight: 4, color: '#FFEB3B' },
+    { emoji: '🦆', sound: sndQuack, word: 'QUACK!',  weight: 3, color: '#FFEB3B' },
+    { emoji: '🐷', sound: sndOink,  word: 'OINK!',   weight: 3, color: '#FFB6C1' },
+    { emoji: '🐴', sound: sndMoo,   word: 'NEIGH!',  weight: 2, color: '#FFD180' },
+    { emoji: '🐶', sound: sndCluck, word: 'WOOF!',   weight: 2, color: '#FFCC80' },
+    // Scenery (no sound but pretty)
+    { emoji: '🌳', sound: null,     word: null,      weight: 5, color: null },
+    { emoji: '🌲', sound: null,     word: null,      weight: 4, color: null },
+    { emoji: '🌻', sound: null,     word: null,      weight: 3, color: null },
+    { emoji: '🌼', sound: null,     word: null,      weight: 2, color: null },
+    { emoji: '🏠', sound: null,     word: null,      weight: 2, color: null },
+    { emoji: '🚜', sound: sndEngine,word: 'PUTT!',   weight: 1, color: '#FFEB3B' }, // a friend tractor!
+    { emoji: '🍎', sound: sndApple, word: 'PLOP!',   weight: 2, color: '#FF5252' },
+    { emoji: '🚗', sound: sndCar,   word: 'BEEP!',   weight: 2, color: '#FF5252' },
+  ];
+  const TOTAL_WEIGHT = CRITTERS.reduce((a, c) => a + c.weight, 0);
+
+  function pickCritter() {
+    let r = Math.random() * TOTAL_WEIGHT;
+    for (const c of CRITTERS) {
+      r -= c.weight;
+      if (r <= 0) return c;
+    }
+    return CRITTERS[0];
+  }
+
+  // ----- Scene state -----
+  // World coords: items have an x. We render them at (x - cameraX).
+  // cameraX advances by CHUG_DISTANCE on each tap.
+  let cameraX = 0;
+  let nextItemX = 0;     // x-coord in world for next spawn
+  let items = [];        // {el, x, critter, triggered}
+  let tractorScreenX = 0; // pixel x of tractor centre
+  let tractorTriggerLine = 0; // world x at which an item should trigger
+
+  const CHUG_DISTANCE = 220;     // px scrolled per tap
+  const MIN_ITEM_GAP = 180;
+  const MAX_ITEM_GAP = 320;
+  const ITEM_BOTTOM_RANGE = [0, 30]; // px above road bottom
+
+  function recomputeTractorScreenX() {
+    const rect = tractorWrap.getBoundingClientRect();
+    tractorScreenX = rect.left + rect.width / 2;
+    tractorTriggerLine = cameraX + tractorScreenX;
+  }
+
+  // Initial tufts (foreground grass — purely decorative, fixed)
+  function buildTufts() {
+    tuftsEl.innerHTML = '';
+    const W = window.innerWidth;
+    const tuftEmojis = ['🌱', '🌿', '☘️'];
+    for (let i = 0; i < Math.ceil(W / 60); i++) {
+      const t = document.createElement('div');
+      t.className = 'tuft';
+      t.textContent = tuftEmojis[Math.floor(Math.random() * tuftEmojis.length)];
+      t.style.left = (i * 60 + Math.random() * 30) + 'px';
+      t.style.fontSize = (28 + Math.random() * 18) + 'px';
+      tuftsEl.appendChild(t);
+    }
+  }
+
+  // Drifting clouds (purely decorative — they drift slowly regardless of taps)
+  function buildClouds() {
+    const cloudEmojis = ['☁️', '☁️', '☁️', '🌥️'];
+    const W = window.innerWidth;
+    for (let i = 0; i < 5; i++) {
+      const c = document.createElement('div');
+      c.className = 'cloud';
+      c.textContent = cloudEmojis[Math.floor(Math.random() * cloudEmojis.length)];
+      c.style.left = Math.random() * W + 'px';
+      c.style.top = (8 + Math.random() * 30) + '%';
+      c.style.fontSize = (50 + Math.random() * 40) + 'px';
+      c.dataset.speed = (0.18 + Math.random() * 0.25).toFixed(2);
+      sky.appendChild(c);
+    }
+  }
+  function animateClouds() {
+    const W = window.innerWidth;
+    document.querySelectorAll('.cloud').forEach(c => {
+      let x = parseFloat(c.style.left) || 0;
+      x -= parseFloat(c.dataset.speed);
+      if (x < -120) x = W + 60;
+      c.style.left = x + 'px';
+    });
+    requestAnimationFrame(animateClouds);
+  }
+
+  // Spawn an item at nextItemX
+  function spawnItem(critter) {
+    const el = document.createElement('div');
+    el.className = 'road-item';
+    el.textContent = critter.emoji;
+    el.style.fontSize = (60 + Math.random() * 30) + 'px';
+    el.style.bottom = (ITEM_BOTTOM_RANGE[0] + Math.random() * (ITEM_BOTTOM_RANGE[1] - ITEM_BOTTOM_RANGE[0])) + 'px';
+    roadside.appendChild(el);
+    return { el, x: nextItemX, critter, triggered: false };
+  }
+
+  // Pre-populate world to the right of screen with 8 items
+  function seedItems() {
+    const W = window.innerWidth;
+    nextItemX = cameraX + W * 0.7; // first item appears just off-right
+    for (let i = 0; i < 10; i++) {
+      const c = pickCritter();
+      const item = spawnItem(c);
+      items.push(item);
+      nextItemX += MIN_ITEM_GAP + Math.random() * (MAX_ITEM_GAP - MIN_ITEM_GAP);
+    }
+  }
+
+  // Render items at (x - cameraX); recycle when off-screen left
+  function renderItems() {
+    const W = window.innerWidth;
+    for (const it of items) {
+      const screenX = it.x - cameraX;
+      it.el.style.transform = `translateX(${screenX}px)`;
+      // Trigger when item passes tractor (only once per item)
+      if (!it.triggered && screenX <= tractorScreenX + 20 && screenX >= tractorScreenX - 60) {
+        triggerItem(it);
+      }
+    }
+    // Recycle off-screen-left items
+    for (const it of items) {
+      const screenX = it.x - cameraX;
+      if (screenX < -150) {
+        // Move to far right
+        it.x = nextItemX;
+        nextItemX += MIN_ITEM_GAP + Math.random() * (MAX_ITEM_GAP - MIN_ITEM_GAP);
+        it.critter = pickCritter();
+        it.el.textContent = it.critter.emoji;
+        it.el.style.fontSize = (60 + Math.random() * 30) + 'px';
+        it.el.style.bottom = (ITEM_BOTTOM_RANGE[0] + Math.random() * (ITEM_BOTTOM_RANGE[1] - ITEM_BOTTOM_RANGE[0])) + 'px';
+        it.triggered = false;
+      }
+    }
+  }
+
+  function triggerItem(it) {
+    it.triggered = true;
+    if (it.critter.sound) it.critter.sound();
+    if (it.critter.word) showWord(it.critter.word, it.critter.color || 'white');
+    it.el.classList.remove('bounce');
+    // Force reflow so animation restarts
+    void it.el.offsetWidth;
+    it.el.classList.add('bounce');
+  }
+
+  function showWord(text, color) {
+    const el = document.createElement('div');
+    el.className = 'word-pop';
+    el.textContent = text;
+    el.style.left = '50%';
+    el.style.bottom = '52%';
+    el.style.color = color || 'white';
+    scene.appendChild(el);
+    setTimeout(() => el.remove(), 1100);
+  }
+
+  function spawnPuff() {
+    const puff = document.createElement('div');
+    puff.className = 'puff';
+    puff.textContent = '💨';
+    const rect = tractorWrap.getBoundingClientRect();
+    puff.style.left = (rect.left + rect.width * 0.18) + 'px';
+    puff.style.top  = (rect.top + rect.height * 0.30) + 'px';
+    document.body.appendChild(puff);
+    setTimeout(() => puff.remove(), 1400);
+  }
+
+  // ----- Animated camera (smooth scroll over CHUG_DURATION ms) -----
+  let animating = false;
+  let animFrom = 0;
+  let animTo = 0;
+  let animStart = 0;
+  const CHUG_DURATION = 700; // ms
+
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+  function tickCamera(now) {
+    if (animating) {
+      const elapsed = now - animStart;
+      const t = Math.min(1, elapsed / CHUG_DURATION);
+      cameraX = animFrom + (animTo - animFrom) * easeOutCubic(t);
+      if (t >= 1) {
+        animating = false;
+        cameraX = animTo;
+      }
+    }
+    renderItems();
+    requestAnimationFrame(tickCamera);
+  }
+
+  // ----- Actions -----
+  let lastChugAt = 0;
+  function chug() {
+    unlockAudio();
+    const now = performance.now();
+    // If a chug is already in progress, queue more distance (cumulative)
+    if (animating) {
+      animTo += CHUG_DISTANCE;
+      // Restart timer so motion stays smooth
+      animFrom = cameraX;
+      animStart = now;
+    } else {
+      animFrom = cameraX;
+      animTo   = cameraX + CHUG_DISTANCE;
+      animStart = now;
+      animating = true;
+    }
+    sndEngine();
+    spawnPuff();
+    tractor.classList.remove('chugging');
+    void tractor.offsetWidth;
+    tractor.classList.add('chugging');
+    goBtn.classList.remove('spin');
+    void goBtn.offsetWidth;
+    goBtn.classList.add('spin');
+    lastChugAt = now;
+  }
+
+  function honk() {
+    unlockAudio();
+    sndHorn();
+    tractor.classList.remove('honk');
+    void tractor.offsetWidth;
+    tractor.classList.add('honk');
+    showWord('HONK!', '#FFD93D');
+  }
+
+  // ----- Splash -----
+  let started = false;
+  function startGame() {
+    if (started) return;
+    started = true;
+    splash.classList.add('hide');
+    setTimeout(() => splash.style.display = 'none', 700);
+    unlockAudio();
+    // First chug to get things moving
+    setTimeout(() => { sndEngine(); }, 200);
+  }
+
+  // ----- Wire up input -----
+  // Splash: any tap starts
+  splash.addEventListener('click', startGame, { passive: true });
+  splash.addEventListener('touchstart', e => {
+    e.preventDefault();
+    startGame();
+  }, { passive: false });
+
+  // GO button: chug
+  function goHandler(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!started) { startGame(); return; }
+    chug();
+  }
+  goBtn.addEventListener('click', goHandler);
+  goBtn.addEventListener('touchstart', goHandler, { passive: false });
+
+  // Horn button: honk
+  function hornHandler(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!started) { startGame(); return; }
+    honk();
+  }
+  hornBtn.addEventListener('click', hornHandler);
+  hornBtn.addEventListener('touchstart', hornHandler, { passive: false });
+
+  // Tap on the tractor itself: also chug
+  function tractorHandler(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!started) { startGame(); return; }
+    chug();
+  }
+  tractor.addEventListener('click', tractorHandler);
+  tractor.addEventListener('touchstart', tractorHandler, { passive: false });
+
+  // Tap anywhere else on the scene also chugs (toddler-friendly)
+  scene.addEventListener('click', (e) => {
+    if (e.target === goBtn || goBtn.contains(e.target)) return;
+    if (e.target === hornBtn || hornBtn.contains(e.target)) return;
+    if (!started) { startGame(); return; }
+    chug();
+  });
+  scene.addEventListener('touchstart', (e) => {
+    // Don't double-fire if the touch was on a button
+    const t = e.target;
+    if (t === goBtn || goBtn.contains(t)) return;
+    if (t === hornBtn || hornBtn.contains(t)) return;
+    e.preventDefault();
+    if (!started) { startGame(); return; }
+    chug();
+  }, { passive: false });
+
+  // Keyboard niceties for testing on a laptop
+  window.addEventListener('keydown', (e) => {
+    if (!started) { startGame(); return; }
+    if (e.code === 'Space' || e.code === 'ArrowRight' || e.code === 'Enter') {
+      e.preventDefault();
+      chug();
+    } else if (e.code === 'KeyH') {
+      e.preventDefault();
+      honk();
+    }
+  });
+
+  // Resize handling
+  window.addEventListener('resize', () => {
+    recomputeTractorScreenX();
+  });
+  window.addEventListener('orientationchange', () => {
+    setTimeout(recomputeTractorScreenX, 200);
+  });
+
+  // ----- Boot -----
+  buildTufts();
+  buildClouds();
+  seedItems();
+  recomputeTractorScreenX();
+  requestAnimationFrame(tickCamera);
+  requestAnimationFrame(animateClouds);
+
+})();
+</script>
+</body>
+</html>
