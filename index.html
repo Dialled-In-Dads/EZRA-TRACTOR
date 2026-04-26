@@ -473,8 +473,13 @@
       const Ctx = window.AudioContext || window.webkitAudioContext;
       audioCtx = new Ctx();
       masterGain = audioCtx.createGain();
-      masterGain.gain.value = 0.55;
+      masterGain.gain.value = 0.85;
       masterGain.connect(audioCtx.destination);
+      // iOS 16.4+ — bypass the silent ringer switch so noises play even when phone is muted.
+      // Toddler-tested logic: phone is "always on silent" but they still want tractor noises.
+      try {
+        if (navigator.audioSession) navigator.audioSession.type = 'playback';
+      } catch (e) {}
     } catch (err) {
       // Audio not available — silently continue, the game still works.
       audioCtx = null;
@@ -794,8 +799,12 @@
   function seedItems() {
     const W = window.innerWidth;
     nextItemX = cameraX + W * 0.7; // first item appears just off-right
+    // First two items: guaranteed sounded animals so Ezra hears moo/baa on his first taps.
+    const animals = CRITTERS.filter(c => c.sound && c.word);
     for (let i = 0; i < 10; i++) {
-      const c = pickCritter();
+      const c = i < 2
+        ? animals[Math.floor(Math.random() * animals.length)]
+        : pickCritter();
       const item = spawnItem(c);
       items.push(item);
       nextItemX += MIN_ITEM_GAP + Math.random() * (MAX_ITEM_GAP - MIN_ITEM_GAP);
